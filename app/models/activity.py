@@ -7,16 +7,18 @@ from sqlalchemy import (
     Float, 
     Integer,
     DateTime,
-    Boolean
+    Boolean,
+    JSON,
+    func
 )
-from sqlalchemy.orm import Mapped, mapped_column
-from app.db.base import Base
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.db.base import Base, new_uuid
 
 class Activity(Base):
     __tablename__ = "activites"
     
-    id: Mapped[str] = mapped_column(primary_key=True, index=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(255), default="Untitled Run")
     description: Mapped[str] = mapped_column(Text, default="")
     activity_type: Mapped[str] = mapped_column(String(32), default="run")
@@ -34,3 +36,39 @@ class Activity(Base):
     like_count: Mapped[int] = mapped_column(Integer, default=0)
     comment_count: Mapped[int] = mapped_column(Integer, default=0)
     raw_file_path: Mapped[str] = mapped_column(String(512), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    
+    #metrics, distributions, zones, streams, laps, splits
+    metrics: Mapped[list["ActivityMetric"]] = relationship(back_populates="activity", cascade="all delete-orphan")
+    distributions: Mapped[list["ActivityDistribution"]] = relationship(back_populates="activity", cascade="all delete-orphan")
+    
+    
+class ActivityMetric(Base):
+    __tablename__ = "activity_metrics"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(64), index=True)
+    value: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(16))
+    unit: Mapped[str] = mapped_column(String(32))
+    display_name: Mapped[str] = mapped_column(String(128))
+    activity: Mapped["Activity"] = relationship(back_populates="metrics")
+    
+class ActivityDistribution(Base):
+    __tablename__ = "activity_distribution"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    key: Mapped[str] = mapped_column(String(64), index=True)
+    display_name: Mapped[str] = mapped_column(String(128))
+    unit: Mapped[str] = mapped_column(String(32))
+    buckets: Mapped[list] = mapped_column(JSON, default=list)
+    activity: Mapped["Activity"] = relationship(back_populates="distribution")
+    
+class ActivityZones(Base):
+    __tablename__ = "activity_zones"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    
