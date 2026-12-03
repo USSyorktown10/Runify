@@ -42,6 +42,8 @@ class Activity(Base):
     metrics: Mapped[list["ActivityMetric"]] = relationship(back_populates="activity", cascade="all delete-orphan")
     distributions: Mapped[list["ActivityDistribution"]] = relationship(back_populates="activity", cascade="all delete-orphan")
     zones: Mapped[list["ActivityZones"]] = relationship(back_populates="activity", cascade="all delete-orphan")
+    streams: Mapped[list["ActivityStreams"]] = relationship(back_populates="activity", cascade="all delete-orphan")
+    laps: Mapped[list["ActivityLap"]] = relationship(back_populates="activity", cascade="all delete-orphan")
     
     
 class ActivityMetric(Base):
@@ -83,8 +85,39 @@ class ActivityStreams(Base):
     __tablename__ = "activity_streams"
     
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    activity_id: Mapped[str] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), index=True)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     metric_key: Mapped[str] = mapped_column(String(64), index=True)
     stream_type: Mapped[str] = mapped_column(String(16))
+    axis_type: Mapped[str] = mapped_column(String(16))
+    resolution: Mapped[str] = mapped_column(String(16))
+    original_size: Mapped[int] = mapped_column(Integer, default=0)
+    data: Mapped[list] = mapped_column(JSON, default=list)
+    axis: Mapped[list] = mapped_column(JSON, default=list)
+    activity: Mapped["Activity"] = relationship(back_populates="streams")
     
+class ActivityLap(Base):
+    __tablename__ = "activity_laps"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    lap_index: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str] = mapped_column(String(128), default="")
+    start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    elapsed_time: Mapped[int] = mapped_column(Integer)
+    moving_time: Mapped[int] = mapped_column(Integer)
+    distance: Mapped[float] = mapped_column(Float)
+    average_speed: Mapped[float] = mapped_column(Float)
+    activity: Mapped["Activity"] = relationship(back_populates="laps")
+    
+class ActivitySplit(Base):
+    __tablename__ = "activity_splits"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    index: Mapped[int] = mapped_column(Integer, default=0)
+    distance: Mapped[float] = mapped_column(Float)
+    elapsed_time: Mapped[int] = mapped_column(Integer)
+    elevation_difference: Mapped[float] = mapped_column(Float, default=0.0)
+    average_speed: Mapped[float] = mapped_column(Float)
+    metrics: Mapped["ActivityMetric"] = relationship(back_populates="split", cascade="all delete-orphan")
     
