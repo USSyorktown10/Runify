@@ -1,5 +1,4 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from app.schemas.common import BaseSchema
 
 #Main
 class SummaryUser(BaseModel):
@@ -114,6 +113,6 @@ class UpdateUserStatsRequest(BaseModel):
     ytd_run_totals: float
     all_time_run_totals: float | None = None
 
-class UserResponse(BaseSchema):
+class UserResponse(BaseModel):
     id: str
     email: EmailStr

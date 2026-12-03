@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from datetime import datetime
 from app.schemas.common import (
     BaseSchema, 
     ActivityMetric, 
@@ -13,7 +14,7 @@ class SummaryActivity(BaseModel):
     activity_type: str
     distance: float #km
     moving_time: int
-    start_date: str
+    start_date: datetime
     polyline_summary: str | None = None
     device_name: str = ""
     visibility: str
@@ -32,11 +33,11 @@ class DetailedActivity(BaseModel):
     distance: float
     moving_time: int
     elapsed_time: int
-    start_date: str
+    start_date: datetime
     polyline: str | None = None
     device_name: str
     gear_id: str | None
-    percieved_effort: int | None
+    perceived_effort: int | None
     visibility: str
     metrics_visibility: str
     like_count: int
@@ -46,12 +47,13 @@ class DetailedActivity(BaseModel):
     distributions: list[ActivityDistribution]
     zones: list[ActivityZone]
     laps: list["Lap"]
+    splits: list["Split"]
     
 class Lap(BaseModel):
     id: str
     lap_index: int
     name: str
-    start_date: str
+    start_date: datetime
     elapsed_time: int
     moving_time: int
     distance: float
@@ -84,17 +86,17 @@ class Stream(BaseModel):
 class GetStreamRequest(BaseModel):
     streams: list[str] = Field(default_factory=list)
     resolution: str = "high"
-    start_date: str | None = None
-    end_date: str | None = None
+    start_date: datetime | None = None
+    end_date: datetime | None = None
     
 class CreateActivityRequest(BaseModel):
     name: str
     activity_type: str = "run"
-    start_date: str
+    start_date: datetime
     elapsed_time: int
     distance: float
     description: str = ""
-    percieved_effort: int | None = None
+    perceived_effort: int | None = None
     gear_id: str | None = None
     visibility: str | None = None
     metrics_visibility: str | None = None
@@ -105,7 +107,7 @@ class UpdateActivityRequest(BaseModel):
     description: str | None = None
     gear_id: str | None = None
     visibility: str | None = None
-    biometrics_visibility: str | None = None
+    metrics_visibility: str | None = None
     
 class CropActivityRequest(BaseModel):
     start_index: int
