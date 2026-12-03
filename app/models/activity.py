@@ -41,6 +41,7 @@ class Activity(Base):
     #metrics, distributions, zones, streams, laps, splits
     metrics: Mapped[list["ActivityMetric"]] = relationship(back_populates="activity", cascade="all delete-orphan")
     distributions: Mapped[list["ActivityDistribution"]] = relationship(back_populates="activity", cascade="all delete-orphan")
+    zones: Mapped[list["ActivityZones"]] = relationship(back_populates="activity", cascade="all delete-orphan")
     
     
 class ActivityMetric(Base):
@@ -71,4 +72,19 @@ class ActivityZones(Base):
     
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     activity_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    display_name: Mapped[str] = mapped_column(String(128))
+    unit: Mapped[str] = mapped_column(String(32))
+    reference_value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    reference_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    zones: Mapped[list] = mapped_column(JSON, default=list)
+    activity: Mapped["Activity"] = relationship(back_populates="zones")
+    
+class ActivityStreams(Base):
+    __tablename__ = "activity_streams"
+    
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    activity_id: Mapped[str] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), index=True)
+    metric_key: Mapped[str] = mapped_column(String(64), index=True)
+    stream_type: Mapped[str] = mapped_column(String(16))
+    
     
