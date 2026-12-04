@@ -6,13 +6,19 @@ from app.schemas.user import SummaryUser
 class Comment(BaseModel):
     id: str
     author: SummaryUser
+    target_type: str #post vs activity
+    target_id: str #activity vs post ID
     text: str
     created_at: datetime
     like_count: int
     is_liked: bool
     
+# potential future problem: tags, pins, authored by club
 class Post(BaseModel):
     id: str
+    user_id: str
+    club_id: str | None = None
+    type: str #club post vs athlete post
     author: SummaryUser
     title: str | None = None
     text: str
@@ -45,7 +51,7 @@ class Block(BaseModel):
 class Report(BaseModel):
     id: str
     reporter_id: str
-    target_type: str #post, user, activity
+    target_type: str #post, user, activity, club
     target_id: str
     reason: str
     details: str
