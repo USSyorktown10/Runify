@@ -20,7 +20,8 @@ class DetailedClub(BaseModel):
     owner_id: str
     created_at: datetime
     admins: list[str]
-    members: list[str] #may remove for storage, may keep for member list, may keep in other schema
+    #members: list[str] #may remove for storage, may keep for member list, may keep in other schema
+    member_count: int
     tags: list[str]
     is_member: bool = False
     pending_join_request: bool = False
