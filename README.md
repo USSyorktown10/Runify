@@ -44,6 +44,6 @@ Note that to ease development (*cough* have a language that everyone knows), we 
 
 ### Contributors
 
-**[USSyorktown10](https://github.com/USSyorktown10)** (Creator, Developer) <-- Doing most of the work on this branch
+**[USSyorktown10](https://github.com/USSyorktown10)** (Creator, Developer) <-- Doing the work on this branch
 
-**[quantumbagel](https://github.com/quantumbagel)** (Developer)
+**[quantumbagel](https://github.com/quantumbagel)** (Developer) <-- Pretty sure he retired
