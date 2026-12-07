@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from datetime import datetime
-from app.schemas.activity import SummaryActivity
+from app.schemas.club import SummaryClub
 from app.schemas.user import SummaryUser
 
 class Comment(BaseModel):
@@ -13,12 +13,12 @@ class Comment(BaseModel):
     like_count: int
     is_liked: bool
     
-# potential future problem: tags, pins, authored by club
+# potential future problem: tags, pins
 class Post(BaseModel):
     id: str
     user_id: str
-    club_id: str | None = None
-    type: str #club post vs athlete post
+    club_id: str | None = None # User in CoolClub
+    type: str #club post vs athlete post vs admin post, do we really need this?
     author: SummaryUser
     title: str | None = None
     text: str

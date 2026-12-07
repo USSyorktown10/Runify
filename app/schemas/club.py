@@ -38,3 +38,23 @@ class ClubLeaderboardEntry(BaseModel):
     longest_distance: float #all-time
     longest_time: int #all-time    
     
+class ClubLeaderboardSummary(BaseModel): #based on one week
+    rank: int
+    distance: float
+    time: int
+    elev_gain: float
+    pace: float
+    
+class CreateClubRequest(BaseModel):
+    name: str
+    description: str = ""
+    is_private: bool = False
+    tags: list[str] = []
+    
+class UpdateClubPreferencesRequest(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    profile_picture_url: str | None = None
+    banner_picture: str | None = None
+    is_private: bool | None = None
+    tags: list[str] | None = None
