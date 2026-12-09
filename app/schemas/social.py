@@ -11,22 +11,22 @@ class Comment(BaseModel):
     text: str
     created_at: datetime
     like_count: int
-    is_liked: bool
+    is_liked: bool = False
     
 # potential future problem: tags, pins
+#type may come later for events and polls
 class Post(BaseModel):
     id: str
-    user_id: str
-    club_id: str | None = None # User in CoolClub
-    type: str #club post vs athlete post vs admin post, do we really need this?
     author: SummaryUser
+    club: SummaryClub | None = None
+    club_role: str | None = None
     title: str | None = None
     text: str
     media: list[str] | None = None
     created_at: datetime
     like_count: int
     comment_count: int
-    is_liked: bool
+    is_liked: bool = False
     
 class Like(BaseModel):
     id: str
@@ -50,7 +50,7 @@ class Block(BaseModel):
     
 class Report(BaseModel):
     id: str
-    reporter_id: str
+    reporter_id: str | None = None
     target_type: str #post, user, activity, club
     target_id: str
     reason: str
@@ -64,6 +64,7 @@ class UpdatePostRequest(BaseModel):
     media: list[str] | None = None
     
 class CreatePostRequest(BaseModel):
+    club_id: str | None = None #posting directly to club
     title: str | None = None
     text: str
     media: list[str] | None = None

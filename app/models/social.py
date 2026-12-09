@@ -4,7 +4,7 @@ from sqlalchemy import (
     ForeignKey, 
     String, 
     Text, 
-    Float, 
+    UniqueConstraint, 
     Integer,
     DateTime,
     Boolean,
@@ -14,12 +14,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, new_uuid
+from app.models.user import User
 
 class Comment(Base):
     __tablename__ = "comments"
     
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     author_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    author: Mapped["User"] = relationship("User", foreign_keys=[author_id])
     target_type: Mapped[str] = mapped_column(String(16)) #post vs activity
     target_id: Mapped[str] = mapped_column(String(36), index=True)
     text: Mapped[str] = mapped_column(Text)
@@ -31,16 +33,19 @@ class Post(Base):
     
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     author_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    author: Mapped["User"] = relationship("User", foreign_keys=[author_id])
     club_id: Mapped[str | None] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True, nullable=True)
-    type: Mapped[str] = mapped_column(String(16)) #user post vs club post (is this needed? Only reason would be for the "ADMIN" tag next to a user on a club post)
+    #club_role: Mapped[str | None] add this later
+    #type for post vs event vs poll? make edit to social schema
     title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     text: Mapped[str] = mapped_column(Text)
+    media: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     like_count: Mapped[int] = mapped_column(Integer, default=0)
     comment_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     
     #map to club here?
-    club: Mapped["Club | None"] = relationship("Club", foreign_keys=[club_id], nullable=True)
+    club: Mapped["Club | None"] = relationship("Club", foreign_keys=[club_id])
     
     #make author id the index if there is no club id, if there is a club id, user id is not index
     __table_args__ = (
@@ -109,9 +114,15 @@ class Club(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     tags: Mapped[list] = mapped_column(JSON, default=list)
     member_count: Mapped[int] = mapped_column(Integer, default=1)
+    admin_members: Mapped[list["ClubMember"]] = relationship("ClubMember", primaryjoin="and_(Club.id == ClubMember.club_id, ClubMember.role.in_(('admin', 'owner')))", viewonly=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
-    #relate members?
+    members: Mapped[list] = relationship("ClubMember", back_populates="club", cascade="all, delete-orphan")
+    
+    #feed club schema list of user str
+    @property
+    def admins(self) -> list[str]:
+        return [m.user_id for m in self.admin_members]
     
 class ClubMember(Base):
     __tablename__ = "club_members"
@@ -121,6 +132,13 @@ class ClubMember(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(16), default="member")
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    
+    club: Mapped["Club"] = relationship("Club", back_populates="members")
+    
+    #protects from double clicks?
+    __table_args__ = (
+        UniqueConstraint("club_id", "user_id", name="uq_club_member"),
+    )
     
 class ClubInvite(Base):
     __tablename__ = "club_invites"
@@ -132,6 +150,10 @@ class ClubInvite(Base):
     status: Mapped[str] = mapped_column(String(16), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
+    __table_args__ = (
+        UniqueConstraint("club_id", "user_id", name="uq_club_invite"),
+    )
+    
 class ClubJoinRequest(Base):
     __tablename__ = "club_join_requests"
     
@@ -141,12 +163,9 @@ class ClubJoinRequest(Base):
     status: Mapped[str] = mapped_column(String(16), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
-class ClubLeaderboard(Base):
-    __tablename__ = "club_leaderboards"
-    
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    club_id: Mapped[str] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True)
-    #figure out how to store these
+    __table_args__ = (
+        UniqueConstraint("club_id", "user_id", name="uq_club_join_request"),
+    )
 
 #Build later
 '''class Notification(Base):

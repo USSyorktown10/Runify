@@ -1,26 +1,26 @@
 from pydantic import BaseModel, Field
 from datetime import datetime
 from app.schemas.user import SummaryUser
+from app.schemas.common import PaginatedResponseMetadata
 
 class SummaryClub(BaseModel):
     id: str
     name: str
-    profile_picture_url: str
+    profile_picture_url: str | None = None
     member_count: int
     private: bool
 
 class DetailedClub(BaseModel):
     id: str
     name: str
-    profile_picture_url: str
-    banner_picture_url: str
+    profile_picture_url: str | None = None
+    banner_picture_url: str | None = None
     description: str
     member_count: int
     private: bool
     owner_id: str
     created_at: datetime
     admins: list[str]
-    #members: list[str] #may remove for storage, may keep for member list, may keep in other schema
     member_count: int
     tags: list[str]
     is_member: bool = False
@@ -28,34 +28,38 @@ class DetailedClub(BaseModel):
     pending_invite_request: bool = False
     
 class ClubLeaderboardEntry(BaseModel):
-    club_id: str
-    user_id: str
-    rank: int
+    rank: int | None = None
     user: SummaryUser
-    week_distance: list[float] #km, list of weeks
-    week_time: list[int]
-    week_elev_gain: list[float]
-    week_pace: list[float] #avg can be determined by set inetrval that frontend designates
-    longest_distance: float #all-time
-    longest_time: int #all-time    
+    distance: float = 0.0
+    time: int = 0
+    elev_gain: float = 0.0
+    avg_pace: float | None = None
+    longest_distance: float = 0.0
+    longest_time: int = 0
     
-class ClubLeaderboardSummary(BaseModel): #based on one week
-    rank: int
-    distance: float
-    time: int
-    elev_gain: float
-    pace: float
+class PaginatedLeaderboardResponse(BaseModel):
+    pagination: PaginatedResponseMetadata
+    items: list[ClubLeaderboardEntry]
+    viewer_summary: ClubLeaderboardEntry | None = None 
+    
+class PaginatedMemberResponse(BaseModel):
+    pagination: PaginatedResponseMetadata
+    items: list[SummaryUser]
     
 class CreateClubRequest(BaseModel):
     name: str
     description: str = ""
-    is_private: bool = False
-    tags: list[str] = []
+    private: bool = False
+    tags: list[str] = Field(default_factory=list)
     
 class UpdateClubPreferencesRequest(BaseModel):
     name: str | None = None
     description: str | None = None
     profile_picture_url: str | None = None
     banner_picture: str | None = None
-    is_private: bool | None = None
+    private: bool | None = None
     tags: list[str] | None = None
+    
+class PaginatedClubsResponse(BaseModel):
+    pagination: PaginatedResponseMetadata
+    items: list[SummaryClub]
