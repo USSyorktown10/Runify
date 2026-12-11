@@ -82,6 +82,7 @@ class ActivityZones(Base):
     __tablename__ = "activity_zones"
     
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    key: Mapped[str] = mapped_column(String(64), index=True) #I need key for zone service to schema... might find fix
     activity_id: Mapped[str] = mapped_column(ForeignKey("activities.id", ondelete="CASCADE"), index=True)
     display_name: Mapped[str] = mapped_column(String(128))
     unit: Mapped[str] = mapped_column(String(32))
