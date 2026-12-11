@@ -35,7 +35,7 @@ class Post(Base):
     author_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     author: Mapped["User"] = relationship("User", foreign_keys=[author_id])
     club_id: Mapped[str | None] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True, nullable=True)
-    #club_role: Mapped[str | None] add this later
+    club_role: Mapped[str | None] = relationship("ClubMember", primaryjoin="(Post.club_id == ClubMember.club_id) & (Post.author_id == ClubMember.user_id)", viewonly=True)
     #type for post vs event vs poll? make edit to social schema
     title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     text: Mapped[str] = mapped_column(Text)
