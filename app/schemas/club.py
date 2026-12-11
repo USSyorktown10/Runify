@@ -56,7 +56,7 @@ class UpdateClubPreferencesRequest(BaseModel):
     name: str | None = None
     description: str | None = None
     profile_picture_url: str | None = None
-    banner_picture: str | None = None
+    banner_picture_url: str | None = None
     private: bool | None = None
     tags: list[str] | None = None
     

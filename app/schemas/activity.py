@@ -2,9 +2,9 @@ from pydantic import BaseModel, Field
 from datetime import datetime
 from app.schemas.common import (
     BaseSchema, 
-    ActivityMetric, 
-    ActivityDistribution,
-    ActivityZone
+    DynamicActivityMetric, 
+    DynamicActivityDistribution,
+    DynamicActivityZone
 )
 
 class SummaryActivity(BaseModel):
@@ -22,7 +22,7 @@ class SummaryActivity(BaseModel):
     like_count: int
     comment_count: int
     is_liked: bool
-    metrics: list[ActivityMetric]
+    metrics: list[DynamicActivityMetric]
     
 class DetailedActivity(BaseModel):
     id: str
@@ -43,9 +43,9 @@ class DetailedActivity(BaseModel):
     like_count: int
     comment_count: int
     is_liked: bool
-    metrics: list[ActivityMetric]
-    distributions: list[ActivityDistribution]
-    zones: list[ActivityZone]
+    metrics: list[DynamicActivityMetric]
+    distributions: list[DynamicActivityDistribution]
+    zones: list[DynamicActivityZone]
     laps: list["Lap"]
     splits: list["Split"]
     
@@ -65,7 +65,7 @@ class Split(BaseModel):
     elapsed_time: int
     elevation_difference: float
     average_speed: float
-    metrics: list[ActivityMetric]
+    metrics: list[DynamicActivityMetric]
     
 class PowerCurveValues(BaseModel):
     time_interval_seconds: int
@@ -100,7 +100,7 @@ class CreateActivityRequest(BaseModel):
     gear_id: str | None = None
     visibility: str | None = None
     metrics_visibility: str | None = None
-    metrics: list[ActivityMetric] = Field(default_factory=list)
+    metrics: list[DynamicActivityMetric] = Field(default_factory=list)
     
 class UpdateActivityRequest(BaseModel):
     name: str | None = None

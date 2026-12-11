@@ -23,23 +23,23 @@ class SuccessResponse(BaseModel):
     success: bool = True
     error_message: str | None = None
 
-class ActivityMetric(BaseModel):
+class DynamicActivityMetric(BaseModel):
     key: str
     value: float
     source: str
     unit: str
     display_name: str
 
-class DistributionBucket(BaseModel):
+class DynamicDistributionBucket(BaseModel):
     min_value: float
     max_value: float
     time_seconds: int
 
-class ActivityDistribution(BaseModel):
+class DynamicActivityDistribution(BaseModel):
     key: str
     display_name: str
     unit: str
-    buckets: list[DistributionBucket]
+    buckets: list[DynamicDistributionBucket]
 
 class ZoneData(BaseModel):
     zone_index: int
@@ -47,7 +47,7 @@ class ZoneData(BaseModel):
     max_value: float
     time_seconds: int
 
-class ActivityZone(BaseModel):
+class DynamicActivityZone(BaseModel):
     key: str
     display_name: str
     unit: str

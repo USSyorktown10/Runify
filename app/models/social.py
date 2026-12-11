@@ -6,7 +6,6 @@ from sqlalchemy import (
     Text, 
     UniqueConstraint, 
     Integer,
-    DateTime,
     Boolean,
     JSON,
     func,
@@ -35,7 +34,7 @@ class Post(Base):
     author_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     author: Mapped["User"] = relationship("User", foreign_keys=[author_id])
     club_id: Mapped[str | None] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True, nullable=True)
-    club_role: Mapped[str | None] = relationship("ClubMember", primaryjoin="(Post.club_id == ClubMember.club_id) & (Post.author_id == ClubMember.user_id)", viewonly=True)
+    club_member: Mapped["ClubMember | None"] = relationship("ClubMember", primaryjoin="and_(Post.club_id == ClubMember.club_id, Post.author_id == ClubMember.user_id)", foreign_keys="[Post.club_id, Post.author_id]", viewonly=True)    
     #type for post vs event vs poll? make edit to social schema
     title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     text: Mapped[str] = mapped_column(Text)
@@ -44,7 +43,6 @@ class Post(Base):
     comment_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     
-    #map to club here?
     club: Mapped["Club | None"] = relationship("Club", foreign_keys=[club_id])
     
     #make author id the index if there is no club id, if there is a club id, user id is not index
@@ -63,6 +61,10 @@ class Post(Base):
             sqlite_where=club_id.is_not(None),
         ),
     )
+    #define if club post and if admin or not
+    @property
+    def club_role(self) -> str | None:
+        return self.club_member.role if self.club_member else None
     
 class Like(Base):
     __tablename__ = "likes"
@@ -114,7 +116,7 @@ class Club(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     tags: Mapped[list] = mapped_column(JSON, default=list)
     member_count: Mapped[int] = mapped_column(Integer, default=1)
-    admin_members: Mapped[list["ClubMember"]] = relationship("ClubMember", primaryjoin="and_(Club.id == ClubMember.club_id, ClubMember.role.in_(('admin', 'owner')))", viewonly=True)
+    admin_members: Mapped[list["ClubMember"]] = relationship("ClubMember", primaryjoin="and_(Club.id == ClubMember.club_id, ClubMember.role.in_(('admin', 'owner')))", viewonly=True, overlaps="members")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
     members: Mapped[list] = relationship("ClubMember", back_populates="club", cascade="all, delete-orphan")
