@@ -131,7 +131,6 @@ class ActivityService:
             ]
         )
         
-    #keep viewer id for visibility for now (update later for pref)
     def list_activities(self, db: Session, user_id: str, viewer_id: str | None, page: int, per_page: int, sort_order: str):
         stmt = (
             select(Activity)

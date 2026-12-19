@@ -11,9 +11,9 @@ class NotificationPayload(BaseModel):
     club_id: str | None = None
     post_id: str | None = None
     
-class NotificationTarget(BaseModel):
+class NotificationTarget(BaseModel): #summary source of notification
     id: str
-    kind: str #webhook, email, push
+    kind: str #club, post, comment, activity
     title: str
     subtitle: str | None = None
     details: str | None = None
@@ -23,10 +23,10 @@ class NotificationTarget(BaseModel):
 class Notification(BaseModel):
     id: str
     type: str #follow, activity, comment, club, post
-    is_read: bool
-    created_at: str
-    sender_id: str | None
-    sender: SummaryUser | None = None
+    is_read: bool = False
+    created_at: datetime
+    sender_id: str | None = None #who done it
+    sender: SummaryUser | None = None #who done it pt2
     message: str
     link_path: str
     target: NotificationTarget | None = None

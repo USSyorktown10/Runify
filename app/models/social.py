@@ -169,16 +169,13 @@ class ClubJoinRequest(Base):
         UniqueConstraint("club_id", "user_id", name="uq_club_join_request"),
     )
 
-#Build later
-'''class Notification(Base):
+class Notification(Base):
     __tablename__ = "notifications"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    type: Mapped[str] = mapped_column(String(32))
+    type: Mapped[str] = mapped_column(String(32)) #follow, activity, comment, club, post
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     sender_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False) #carry NotificationPayload, message, and everything else
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
-'''
-    
